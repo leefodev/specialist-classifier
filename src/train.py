@@ -19,10 +19,6 @@ from sklearn.metrics import (
     ConfusionMatrixDisplay
 )
 
-# --------------------------------------------------
-# 1. Пути проекта
-# --------------------------------------------------
-
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 
 FEATURES_DIR = PROJECT_DIR / "data" / "processed" / "features"
@@ -36,9 +32,6 @@ MLRUNS_DIR.mkdir(parents=True, exist_ok=True)
 REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 MLRUNS_DIR.mkdir(parents=True, exist_ok=True)
 
-# --------------------------------------------------
-# 2. Загрузка подготовленных данных
-# --------------------------------------------------
 
 X_train = load_npz(FEATURES_DIR / "X_train.npz")
 X_val = load_npz(FEATURES_DIR / "X_val.npz")
@@ -53,9 +46,6 @@ print("Train:", X_train.shape, y_train.shape)
 print("Validation:", X_val.shape, y_val.shape)
 print("Test:", X_test.shape, y_test.shape)
 
-# --------------------------------------------------
-# 3. Названия классов
-# --------------------------------------------------
 
 CLASS_NAMES = {
     "plumber": "Сантехник",
@@ -67,7 +57,6 @@ CLASS_NAMES = {
 
 CLASS_LABELS = list(CLASS_NAMES.keys())
 
-# Проверяем, что метки в данных соответствуют классам
 all_labels = set(y_train) | set(y_val) | set(y_test)
 
 if not all_labels.issubset(set(CLASS_LABELS)):
@@ -76,9 +65,6 @@ if not all_labels.issubset(set(CLASS_LABELS)):
         f"{all_labels - set(CLASS_LABELS)}"
     )
 
-# --------------------------------------------------
-# 4. Функция расчёта метрик
-# --------------------------------------------------
 
 def calculate_metrics(y_true, y_pred):
     return {
@@ -94,9 +80,6 @@ def calculate_metrics(y_true, y_pred):
         )
     }
 
-# --------------------------------------------------
-# 5. Настройка MLflow
-# --------------------------------------------------
 
 mlflow.set_tracking_uri(
     f"sqlite:///{MLFLOW_DB.as_posix()}"
@@ -104,9 +87,6 @@ mlflow.set_tracking_uri(
 
 mlflow.set_experiment("specialist-classification")
 
-# --------------------------------------------------
-# 6. Модели для сравнения
-# --------------------------------------------------
 
 models = {
     "LogisticRegression": LogisticRegression(
@@ -124,10 +104,6 @@ models = {
     )
 }
 
-# --------------------------------------------------
-# 7. Обучение и оценка на validation
-# --------------------------------------------------
-
 results = []
 
 for model_name, model in models.items():
@@ -141,7 +117,6 @@ for model_name, model in models.items():
         y_val_pred = model.predict(X_val)
         metrics = calculate_metrics(y_val, y_val_pred)
 
-        # Записываем параметры и метрики в MLflow
         mlflow.log_param("model_name", model_name)
         mlflow.log_param("train_size", X_train.shape[0])
         mlflow.log_param("validation_size", X_val.shape[0])
@@ -150,7 +125,6 @@ for model_name, model in models.items():
         for metric_name, metric_value in metrics.items():
             mlflow.log_metric(metric_name, float(metric_value))
 
-        # Сохраняем модель-кандидат
         candidate_path = MODELS_DIR / f"{model_name}.joblib"
         joblib.dump(model, candidate_path)
 
@@ -159,7 +133,6 @@ for model_name, model in models.items():
             artifact_path="models"
         )
 
-        # Отчёт по классам
         report = classification_report(
             y_val,
             y_val_pred,
@@ -178,7 +151,6 @@ for model_name, model in models.items():
 
         mlflow.log_artifact(str(report_path))
 
-        # Матрица ошибок
         fig, ax = plt.subplots(figsize=(8, 6))
 
         ConfusionMatrixDisplay.from_predictions(
@@ -212,9 +184,6 @@ for model_name, model in models.items():
         for name, value in metrics.items():
             print(f"{name}: {value:.4f}")
 
-# --------------------------------------------------
-# 8. Выбор лучшей модели
-# --------------------------------------------------
 
 results_df = pd.DataFrame([
     {key: value for key, value in result.items() if key != "model"}
@@ -249,9 +218,6 @@ results_df.to_csv(
 print(f"\nЛучшая модель: {best_model_name}")
 print(f"Модель сохранена: {best_model_path}")
 
-# --------------------------------------------------
-# 9. Финальная оценка на test
-# --------------------------------------------------
 
 y_test_pred = best_model.predict(X_test)
 test_metrics = calculate_metrics(y_test, y_test_pred)
@@ -277,7 +243,6 @@ test_report_path = REPORTS_DIR / "best_model_test_report.json"
 with open(test_report_path, "w", encoding="utf-8") as file:
     json.dump(test_report, file, ensure_ascii=False, indent=4)
 
-# Матрица ошибок на тестовой выборке
 fig, ax = plt.subplots(figsize=(8, 6))
 
 ConfusionMatrixDisplay.from_predictions(
@@ -300,7 +265,6 @@ fig.savefig(test_confusion_path, dpi=150)
 plt.show()
 plt.close(fig)
 
-# Сохраняем финальные метрики
 with open(
     REPORTS_DIR / "best_model_test_metrics.json",
     "w",

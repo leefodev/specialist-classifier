@@ -13,7 +13,6 @@ problemInput.addEventListener("input", () => {
 async function predict() {
     const text = problemInput.value.trim();
 
-    // Сбрасываем предыдущий результат
     errorBlock.classList.add("hidden");
     resultBlock.classList.add("hidden");
 

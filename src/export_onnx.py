@@ -17,9 +17,6 @@ from sklearn.metrics import (
     f1_score
 )
 
-# --------------------------------------------------
-# 1. Пути проекта
-# --------------------------------------------------
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 
@@ -34,9 +31,6 @@ MODEL_PATH = MODELS_DIR / "best_model.joblib"
 FP32_PATH = MODELS_DIR / "best_model_fp32.onnx"
 INT8_PATH = MODELS_DIR / "best_model_int8.onnx"
 
-# --------------------------------------------------
-# 2. Загружаем лучшую модель
-# --------------------------------------------------
 
 model = joblib.load(MODEL_PATH)
 
@@ -53,12 +47,6 @@ print("Модель:", model.__class__.__name__)
 print("Количество признаков:", n_features)
 print("Классы:", classes)
 
-# --------------------------------------------------
-# 3. Создаём ONNX-граф FP32
-# --------------------------------------------------
-
-# sklearn: logits = X @ coef_.T + intercept_
-# ONNX:    logits = X @ W + B
 
 weights = model.coef_.T.astype(np.float32)
 bias = model.intercept_.astype(np.float32)
@@ -119,7 +107,6 @@ onnx_model = helper.make_model(
     opset_imports=[helper.make_opsetid("", 17)]
 )
 
-# Для совместимости с распространёнными версиями ONNX Runtime
 onnx_model.ir_version = 10
 
 onnx.checker.check_model(onnx_model)
@@ -127,9 +114,6 @@ onnx.save_model(onnx_model, FP32_PATH)
 
 print("\nFP32 ONNX сохранена:", FP32_PATH)
 
-# --------------------------------------------------
-# 4. Создаём INT8-версию
-# --------------------------------------------------
 
 quantize_dynamic(
     model_input=str(FP32_PATH),
@@ -140,9 +124,6 @@ quantize_dynamic(
 
 print("INT8 ONNX сохранена:", INT8_PATH)
 
-# --------------------------------------------------
-# 5. Загружаем тестовую выборку
-# --------------------------------------------------
 
 X_test = load_npz(FEATURES_DIR / "X_test.npz")
 y_test = np.load(
@@ -150,18 +131,11 @@ y_test = np.load(
     allow_pickle=True
 )
 
-# ONNX-модель принимает плотный float32-массив
 X_test_dense = X_test.toarray().astype(np.float32)
 
-# --------------------------------------------------
-# 6. Предсказания исходной sklearn-модели
-# --------------------------------------------------
 
 pred_sklearn = model.predict(X_test)
 
-# --------------------------------------------------
-# 7. Предсказания ONNX FP32
-# --------------------------------------------------
 
 session_fp32 = ort.InferenceSession(
     str(FP32_PATH),
@@ -177,9 +151,6 @@ pred_fp32_indices = session_fp32.run(
 
 pred_fp32 = classes[pred_fp32_indices]
 
-# --------------------------------------------------
-# 8. Предсказания ONNX INT8
-# --------------------------------------------------
 
 session_int8 = ort.InferenceSession(
     str(INT8_PATH),
@@ -195,9 +166,6 @@ pred_int8_indices = session_int8.run(
 
 pred_int8 = classes[pred_int8_indices]
 
-# --------------------------------------------------
-# 9. Сравнение качества
-# --------------------------------------------------
 
 def calculate_metrics(y_true, y_pred):
     return {
@@ -242,10 +210,6 @@ print(
     np.mean(pred_sklearn == pred_int8)
 )
 
-# --------------------------------------------------
-# 10. Размер файлов
-# --------------------------------------------------
-
 fp32_size = FP32_PATH.stat().st_size
 int8_size = INT8_PATH.stat().st_size
 
@@ -257,9 +221,6 @@ if fp32_size > 0:
     reduction = (1 - int8_size / fp32_size) * 100
     print(f"Изменение размера: {reduction:.2f}%")
 
-# --------------------------------------------------
-# 11. Сохраняем результаты
-# --------------------------------------------------
 
 summary = {
     "metrics": results,

@@ -13,9 +13,6 @@ from pydantic import BaseModel, Field
 from scipy.sparse import csr_matrix
 
 
-# --------------------------------------------------
-# 1. Пути проекта
-# --------------------------------------------------
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 
@@ -32,9 +29,6 @@ VECTORIZER_PATH = (
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
-# --------------------------------------------------
-# 2. Названия классов
-# --------------------------------------------------
 
 CLASS_NAMES = {
     "builder": "Строитель",
@@ -44,7 +38,6 @@ CLASS_NAMES = {
     "teacher": "Учитель"
 }
 
-# Порядок соответствует model.classes_ из sklearn
 CLASS_LABELS = [
     "builder",
     "cleaner",
@@ -53,10 +46,6 @@ CLASS_LABELS = [
     "teacher"
 ]
 
-
-# --------------------------------------------------
-# 3. Загрузка моделей
-# --------------------------------------------------
 
 if not MODEL_PATH.exists():
     raise FileNotFoundError(f"Не найдена ONNX-модель: {MODEL_PATH}")
@@ -76,20 +65,12 @@ session = ort.InferenceSession(
 input_name = session.get_inputs()[0].name
 
 
-# --------------------------------------------------
-# 4. Создание FastAPI
-# --------------------------------------------------
-
 app = FastAPI(
     title="Specialist Classifier",
     description="Классификация заявок по типу специалиста",
     version="1.0.0"
 )
 
-
-# --------------------------------------------------
-# 5. Схема входного запроса
-# --------------------------------------------------
 
 class PredictionRequest(BaseModel):
     text: str = Field(
@@ -99,9 +80,6 @@ class PredictionRequest(BaseModel):
     )
 
 
-# --------------------------------------------------
-# 6. Очистка текста
-# --------------------------------------------------
 
 def clean_text(text: str) -> str:
     text = text.lower()
@@ -129,18 +107,10 @@ def clean_text(text: str) -> str:
     return text
 
 
-# --------------------------------------------------
-# 7. Главная страница
-# --------------------------------------------------
-
 @app.get("/")
 def index():
     return FileResponse(STATIC_DIR / "index.html")
 
-
-# --------------------------------------------------
-# 8. Проверка состояния приложения
-# --------------------------------------------------
 
 @app.get("/health")
 def health():
@@ -149,10 +119,6 @@ def health():
         "model": MODEL_PATH.name
     }
 
-
-# --------------------------------------------------
-# 9. Предсказание специалиста
-# --------------------------------------------------
 
 @app.post("/predict")
 def predict(request: PredictionRequest):
@@ -173,13 +139,10 @@ def predict(request: PredictionRequest):
             detail="После очистки текста не осталось символов"
         )
 
-    # TF-IDF преобразование
     features = vectorizer.transform([cleaned_text])
 
-    # ONNX Runtime принимает плотный float32-массив
     input_array = features.toarray().astype(np.float32)
 
-    # Предсказание
     start_time = time.perf_counter()
 
     output = session.run(
@@ -207,10 +170,6 @@ def predict(request: PredictionRequest):
         "inference_time_ms": round(elapsed_ms, 3)
     }
 
-
-# --------------------------------------------------
-# 10. Статические файлы
-# --------------------------------------------------
 
 app.mount(
     "/static",

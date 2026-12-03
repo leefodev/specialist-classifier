@@ -3,13 +3,11 @@ import pandas as pd
 import random
 import json
 
-# Корневая папка проекта
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 DATA_DIR = PROJECT_DIR / "data" / "raw"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-# Пять классов
 CLASSES = {
     "plumber": "Сантехник",
     "cleaner": "Уборщик",
@@ -18,7 +16,6 @@ CLASSES = {
     "teacher": "Учитель"
 }
 
-# Различные формулировки одной проблемы
 PREFIXES = [
     "",
     "Подскажите, пожалуйста: ",
@@ -27,7 +24,6 @@ PREFIXES = [
     "Помогите разобраться: "
 ]
 
-# Основные примеры для первой версии
 BASE_V1 = {
     "plumber": """
 Протекает кран на кухне;
@@ -145,7 +141,6 @@ BASE_V1 = {
 """.strip().split(";")
 }
 
-# Дополнительные примеры для второй версии
 BASE_V2_EXTRA = {
     "plumber": """
 Из-под трубы под раковиной течет вода;
@@ -291,10 +286,8 @@ def create_dataset(base_examples, version):
     ).reset_index(drop=True)
 
 
-# Создаем v1: 100 примеров на каждый класс
 df_v1 = create_dataset(BASE_V1, "v1")
 
-# Создаем v2: 200 примеров на каждый класс
 combined_examples = {
     label: BASE_V1[label] + BASE_V2_EXTRA[label]
     for label in CLASSES
@@ -302,7 +295,6 @@ combined_examples = {
 
 df_v2 = create_dataset(combined_examples, "v2")
 
-# Сохраняем файлы
 df_v1.to_csv(
     DATA_DIR / "problems_v1.csv",
     index=False,
