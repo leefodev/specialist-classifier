@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Определение специалиста</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <main class="container">
+        <section class="card">
+
+            <div class="icon">🔧</div>
+
+            <h1>Определение специалиста</h1>
+
+            <p class="subtitle">
+                Опишите проблему, а искусственный интеллект
+                определит, какой специалист вам нужен.
+            </p>
+
+            <label for="problem">
+                Описание проблемы
+            </label>
+
+            <textarea
+                id="problem"
+                placeholder="Например: протекает кран на кухне, нужна помощь..."
+                maxlength="3000"
+            ></textarea>
+
+            <div class="counter">
+                <span id="charCount">0</span> / 3000
+            </div>
+
+            <button id="predictButton" onclick="predict()">
+                Определить специалиста
+            </button>
+
+            <div id="loading" class="loading hidden">
+                Анализируем описание...
+            </div>
+
+            <div id="error" class="error hidden"></div>
+
+            <section id="result" class="result hidden">
+                <div class="result-label">
+                    Рекомендуемый специалист
+                </div>
+
+                <h2 id="specialistName"></h2>
+
+                <p id="className"></p>
+
+                <p class="time">
+                    Время инференса:
+                    <span id="inferenceTime"></span> мс
+                </p>
+            </section>
+
+        </section>
+
+        <footer>
+            ML-проект классификации заявок
+        </footer>
+    </main>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
