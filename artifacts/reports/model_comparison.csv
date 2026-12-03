@@ -1,0 +1,3 @@
+﻿model_name,accuracy,precision_macro,recall_macro,f1_macro
+LogisticRegression,0.86875,0.8990729101194217,0.86,0.8551667358516672
+LinearSVC,0.86875,0.8828039078039078,0.86,0.8524175824175824

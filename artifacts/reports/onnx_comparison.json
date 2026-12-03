@@ -1,0 +1,30 @@
+{
+    "metrics": {
+        "sklearn": {
+            "accuracy": 0.905,
+            "precision_macro": 0.9130063173541434,
+            "recall_macro": 0.905,
+            "f1_macro": 0.9039087875362096
+        },
+        "onnx_fp32": {
+            "accuracy": 0.905,
+            "precision_macro": 0.9130063173541434,
+            "recall_macro": 0.905,
+            "f1_macro": 0.9039087875362096
+        },
+        "onnx_int8": {
+            "accuracy": 0.905,
+            "precision_macro": 0.9130063173541434,
+            "recall_macro": 0.905,
+            "f1_macro": 0.9039087875362096
+        }
+    },
+    "prediction_agreement": {
+        "sklearn_vs_fp32": 1.0,
+        "sklearn_vs_int8": 1.0
+    },
+    "model_sizes_bytes": {
+        "fp32": 13501,
+        "int8": 4366
+    }
+}
